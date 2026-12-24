@@ -1,0 +1,7 @@
+To install AI Watch Video on this computer:
+
+  Mac:      open the "For Mac" folder, then double-click "Mac guide - open me first.html".
+  Windows:  open the "For Windows" folder, then double-click "Windows guide - open me first.html".
+
+The guide opens in your web browser and shows which installer to use.
+The "tool" folder holds the program itself, shared by Mac and Windows: you don't need to open it.

@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Watch Video</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" defer></script>
+<style>
+:root {
+  --bg: #0e0e10;
+  --surface: #18181b;
+  --raised: #27272a;
+  --border: #3f3f46;
+  --text: #fafafa;
+  --text2: #a1a1aa;
+  --accent: #4ade80;
+  --accent-hover: #22c55e;
+  --accent-dim: rgba(74,222,128,.12);
+  --error: #f87171;
+  --error-dim: rgba(248,113,113,.12);
+  --radius: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--text);
+  line-height: 1.6; min-height: 100vh;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); }
+
+/* header */
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex; align-items: center; gap: 32px;
+  position: sticky; top: 0; background: var(--bg); z-index: 100;
+}
+header h1 {
+  font-size: 18px; font-weight: 700; padding: 16px 0;
+  white-space: nowrap; color: var(--accent);
+}
+nav { display: flex; gap: 4px; }
+nav a {
+  padding: 14px 16px; font-size: 14px; font-weight: 500;
+  color: var(--text2); border-bottom: 2px solid transparent;
+  transition: .15s;
+}
+nav a:hover { color: var(--text); }
+nav a.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* layout */
+main { max-width: 900px; margin: 0 auto; padding: 32px 24px 80px; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* cards */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+}
+.card h2 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+
+/* forms */
+label { display: block; font-size: 13px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+input[type="text"], input[type="number"], select {
+  width: 100%; padding: 10px 14px; font-size: 15px;
+  background: var(--raised); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  outline: none; transition: .15s;
+}
+input:focus, select:focus { border-color: var(--accent); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 24px; font-size: 15px; font-weight: 600;
+  border: none; border-radius: 8px; cursor: pointer; transition: .15s;
+}
+.btn-primary { background: var(--accent); color: #000; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+.btn-secondary {
+  background: transparent; color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { color: var(--text); border-color: var(--text2); }
+
+/* radio group */
+.radio-group { display: flex; flex-direction: column; gap: 8px; }
+.radio-option {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; background: var(--raised);
+  border: 1px solid var(--border); border-radius: 8px;
+  cursor: pointer; transition: .15s;
+}
+.radio-option:hover { border-color: var(--text2); }
+.radio-option.selected { border-color: var(--accent); background: var(--accent-dim); }
+.radio-option input { margin-top: 3px; accent-color: var(--accent); }
+.radio-label strong { font-size: 14px; }
+.radio-label small { display: block; color: var(--text2); font-size: 12px; margin-top: 2px; }
+
+/* drop zone */
+.drop-zone {
+  border: 2px dashed var(--border); border-radius: var(--radius);
+  padding: 40px 20px; text-align: center; color: var(--text2);
+  cursor: pointer; transition: .2s;
+}
+.drop-zone:hover, .drop-zone.over { border-color: var(--accent); color: var(--text); background: var(--accent-dim); }
+.drop-zone p { font-size: 15px; }
+.drop-zone small { font-size: 12px; }
+.drop-zone .icon { font-size: 32px; margin-bottom: 8px; }
+
+.or-divider {
+  text-align: center; color: var(--text2); font-size: 13px;
+  margin: 16px 0; position: relative;
+}
+.or-divider::before, .or-divider::after {
+  content: ''; position: absolute; top: 50%;
+  width: calc(50% - 20px); height: 1px; background: var(--border);
+}
+.or-divider::before { left: 0; }
+.or-divider::after { right: 0; }
+
+/* time range */
+.time-toggle { font-size: 13px; color: var(--accent); cursor: pointer; margin-bottom: 12px; }
+.time-range { display: none; gap: 12px; margin-bottom: 16px; }
+.time-range.open { display: flex; }
+.time-range input { width: 120px; }
+
+/* progress */
+.progress-log {
+  background: #000; border-radius: 8px; padding: 16px;
+  font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+  font-size: 13px; line-height: 1.5; color: #d4d4d4;
+  max-height: 400px; overflow-y: auto; white-space: pre-wrap;
+  word-break: break-word;
+}
+.status-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px; border-radius: 8px; margin-bottom: 16px;
+  font-weight: 500;
+}
+.status-bar.running { background: var(--accent-dim); color: var(--accent); }
+.status-bar.done { background: var(--accent-dim); color: var(--accent); }
+.status-bar.error { background: var(--error-dim); color: var(--error); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 16px; height: 16px; border: 2px solid transparent;
+  border-top-color: currentColor; border-radius: 50%;
+  animation: spin .6s linear infinite;
+}
+
+/* video list */
+.video-grid { display: flex; flex-direction: column; gap: 12px; }
+.video-card {
+  display: flex; gap: 16px; padding: 16px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); cursor: pointer; transition: .15s;
+  text-decoration: none; color: inherit;
+}
+.video-card:hover { border-color: var(--accent); background: var(--accent-dim); }
+.video-thumb {
+  width: 160px; height: 90px; border-radius: 6px;
+  background: var(--raised); object-fit: cover; flex-shrink: 0;
+}
+.video-thumb.placeholder {
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text2); font-size: 24px;
+}
+.video-info h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.video-info p { font-size: 13px; color: var(--text2); }
+
+/* video detail */
+.detail-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+}
+.detail-header h2 { font-size: 20px; }
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+.tab {
+  padding: 8px 16px; font-size: 13px; font-weight: 500;
+  background: var(--raised); border: 1px solid var(--border);
+  border-radius: 6px; cursor: pointer; color: var(--text2); transition: .15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.md-content {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+  font-size: 14px; line-height: 1.7;
+}
+.md-content h1, .md-content h2, .md-content h3 { margin: 20px 0 8px; }
+.md-content h1 { font-size: 22px; }
+.md-content h2 { font-size: 18px; color: var(--accent); }
+.md-content h3 { font-size: 15px; }
+.md-content p { margin: 8px 0; }
+.md-content ul, .md-content ol { margin: 8px 0 8px 24px; }
+.md-content li { margin: 4px 0; }
+.md-content blockquote {
+  border-left: 3px solid var(--accent); padding-left: 16px;
+  color: var(--text2); margin: 12px 0;
+}
+.md-content code { background: var(--raised); padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+.md-content pre { background: #000; padding: 16px; border-radius: 8px; overflow-x: auto; }
+.md-content pre code { background: none; padding: 0; }
+.md-content strong { color: var(--accent); }
+
+.sheet-gallery img {
+  width: 100%; border-radius: 8px; margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+.frames-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.frames-grid img {
+  width: 100%; aspect-ratio: 16/9; object-fit: cover;
+  border-radius: 6px; cursor: pointer; border: 1px solid var(--border);
+  transition: .15s;
+}
+.frames-grid img:hover { border-color: var(--accent); transform: scale(1.02); }
+
+/* lightbox */
+.lightbox {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.92); align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 95vw; max-height: 95vh; border-radius: 8px; }
+
+/* settings */
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-size: 14px; }
+.setting-label small { display: block; color: var(--text2); font-size: 12px; }
+.setting-row select, .setting-row input { width: 200px; }
+
+.check-grid { display: flex; flex-direction: column; gap: 6px; }
+.check-row {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+  background: var(--raised); border-radius: 6px; font-size: 14px;
+}
+.check-ok { color: var(--accent); }
+.check-fail { color: var(--error); }
+
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text2); }
+.empty-state p { font-size: 15px; margin-bottom: 12px; }
+
+@media (max-width: 600px) {
+  header { flex-direction: column; align-items: flex-start; gap: 0; padding: 0 16px; }
+  main { padding: 20px 16px 60px; }
+  .video-card { flex-direction: column; }
+  .video-thumb { width: 100%; height: 160px; }
+  .time-range.open { flex-direction: column; }
+  .time-range input { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AI Watch Video</h1>
+  <nav>
+    <a href="#/watch" data-page="watch">Watch</a>
+    <a href="#/videos" data-page="videos">Videos</a>
+    <a href="#/settings" data-page="settings">Settings</a>
+  </nav>
+</header>
+
+<main>
+  <!-- WATCH PAGE -->
+  <div id="page-watch" class="page">
+    <div class="card">
+      <h2>Watch a video</h2>
+      <form id="watch-form" enctype="multipart/form-data">
+        <label for="link-input">Paste a link (YouTube, TikTok, Instagram, or other)</label>
+        <input type="text" id="link-input" name="link" placeholder="https://www.youtube.com/watch?v=...">
+
+        <div class="or-divider">or</div>
+
+        <div class="drop-zone" id="drop-zone">
+          <div class="icon">&#128193;</div>
+          <p>Drop a video file here, or click to browse</p>
+          <small>MP4, MOV, MKV, WEBM, AVI</small>
+          <input type="file" id="file-input" name="file" accept="video/*" hidden>
+        </div>
+        <div id="file-name" style="font-size:13px;color:var(--accent);margin-top:8px;display:none"></div>
+
+        <div style="margin-top:20px">
+          <label>Detail level</label>
+          <div class="radio-group" id="level-group">
+            <label class="radio-option selected">
+              <input type="radio" name="level" value="word" checked>
+              <div class="radio-label">
+                <strong>Word (recommended)</strong>
+                <small>Every word matched to the exact picture on screen</small>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="level" value="scene">
+              <div class="radio-label">
+                <strong>Scene</strong>
+                <small>Quick skim with key pictures per shot; less precise</small>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="level" value="sentence">
+              <div class="radio-label">
+                <strong>Sentence</strong>
+                <small>Pictures matched to whole sentences</small>
+              </div>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="level" value="frame">
+              <div class="radio-label">
+                <strong>Frame</strong>
+                <small>Every frame checked, largest speech model; slowest and most detailed</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <div class="time-toggle" id="time-toggle">+ Choose a specific part of the video</div>
+          <div class="time-range" id="time-range">
+            <div>
+              <label for="start-input">Start at</label>
+              <input type="text" id="start-input" name="start" placeholder="e.g. 1:30">
+            </div>
+            <div>
+              <label for="end-input">End at</label>
+              <input type="text" id="end-input" name="end" placeholder="e.g. 3:45">
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px">
+          <button type="submit" class="btn btn-primary" id="watch-btn">Watch this video</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PROGRESS PAGE -->
+  <div id="page-progress" class="page">
+    <div id="progress-status" class="status-bar running">
+      <div class="spinner"></div>
+      <span>Processing...</span>
+    </div>
+    <div class="progress-log" id="progress-log"></div>
+    <div id="progress-actions" style="margin-top:16px;display:none">
+      <a id="progress-view-btn" href="#" class="btn btn-primary">View results</a>
+    </div>
+  </div>
+
+  <!-- VIDEOS PAGE -->
+  <div id="page-videos" class="page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <h2 style="font-size:20px">My watched videos</h2>
+      <a href="#/watch" class="btn btn-primary" style="font-size:13px;padding:8px 16px">Watch a video</a>
+    </div>
+    <div id="video-list" class="video-grid"></div>
+  </div>
+
+  <!-- VIDEO DETAIL PAGE -->
+  <div id="page-video" class="page">
+    <div class="detail-header">
+      <h2 id="detail-title"></h2>
+      <div style="display:flex;gap:8px">
+        <a id="detail-zip" href="#" class="btn btn-secondary" style="font-size:13px;padding:8px 14px">Download zip</a>
+        <a href="#/videos" class="btn btn-secondary" style="font-size:13px;padding:8px 14px">Back</a>
+      </div>
+    </div>
+    <div class="tabs" id="detail-tabs">
+      <div class="tab active" data-tab="notes">Notes</div>
+      <div class="tab" data-tab="overview">Overview</div>
+      <div class="tab" data-tab="sheets">Contact sheets</div>
+      <div class="tab" data-tab="frames">All frames</div>
+    </div>
+    <div id="tab-notes" class="tab-content active">
+      <div class="md-content" id="notes-content"></div>
+    </div>
+    <div id="tab-overview" class="tab-content">
+      <div class="md-content" id="overview-content"></div>
+    </div>
+    <div id="tab-sheets" class="tab-content">
+      <div class="sheet-gallery" id="sheets-content"></div>
+    </div>
+    <div id="tab-frames" class="tab-content">
+      <div class="frames-grid" id="frames-content"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div id="page-settings" class="page">
+    <div class="card">
+      <h2>Settings</h2>
+      <div id="settings-form">
+        <div class="setting-row">
+          <div class="setting-label">
+            Browser sign-in for links
+            <small>Use a browser's cookies for Instagram or age-restricted YouTube</small>
+          </div>
+          <select id="set-browser">
+            <option value="">Off</option>
+            <option value="chrome">Chrome</option>
+            <option value="edge">Edge</option>
+            <option value="firefox">Firefox</option>
+            <option value="safari">Safari</option>
+            <option value="brave">Brave</option>
+            <option value="opera">Opera</option>
+            <option value="vivaldi">Vivaldi</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            Speech model
+            <small>Auto is recommended; it picks the best model for the level</small>
+          </div>
+          <select id="set-model">
+            <option value="auto">Auto (recommended)</option>
+            <option value="small">Always small</option>
+            <option value="base">Always base (faster)</option>
+            <option value="medium">Always medium (more accurate)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            Chapter length
+            <small>Minutes per chapter for long videos</small>
+          </div>
+          <input type="number" id="set-chapters" value="10" min="1" max="60" style="width:80px">
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">
+            Proxy
+            <small>Only if links are blocked even with browser sign-in</small>
+          </div>
+          <input type="text" id="set-proxy" placeholder="http://user:pass@host:port" style="width:260px">
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn btn-primary" id="save-settings-btn">Save settings</button>
+        <span id="settings-saved" style="margin-left:12px;font-size:13px;color:var(--accent);display:none">Saved</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Check installation</h2>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Verify that all parts of the tool are installed.</p>
+      <button class="btn btn-secondary" id="check-btn">Run check</button>
+      <div id="check-results" class="check-grid" style="margin-top:12px;display:none"></div>
+    </div>
+  </div>
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+// ── Router ──────────────────────────────────────────────────────
+const pages = ['watch','progress','videos','video','settings'];
+let currentSlug = '';
+let currentEventSource = null;
+
+function route() {
+  const hash = location.hash.slice(1) || '/watch';
+  const parts = hash.split('/').filter(Boolean);
+  const page = parts[0] || 'watch';
+
+  // hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+
+  if (page === 'watch') {
+    show('page-watch');
+    activate('watch');
+  } else if (page === 'progress') {
+    show('page-progress');
+    if (parts[1]) startProgress(parts[1]);
+  } else if (page === 'videos') {
+    show('page-videos');
+    activate('videos');
+    loadVideos();
+  } else if (page === 'video' && parts[1]) {
+    show('page-video');
+    activate('videos');
+    currentSlug = parts[1];
+    loadVideoDetail(parts[1], parts[2] || 'notes');
+  } else if (page === 'settings') {
+    show('page-settings');
+    activate('settings');
+    loadSettings();
+  } else {
+    show('page-watch');
+    activate('watch');
+  }
+}
+
+function show(id) { document.getElementById(id).classList.add('active'); }
+function activate(name) {
+  const a = document.querySelector(`nav a[data-page="${name}"]`);
+  if (a) a.classList.add('active');
+}
+
+window.addEventListener('hashchange', route);
+window.addEventListener('load', route);
+
+
+// ── Watch form ──────────────────────────────────────────────────
+const watchForm = document.getElementById('watch-form');
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+const fileName = document.getElementById('file-name');
+const linkInput = document.getElementById('link-input');
+const timeToggle = document.getElementById('time-toggle');
+const timeRange = document.getElementById('time-range');
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('over');
+  if (e.dataTransfer.files.length) {
+    fileInput.files = e.dataTransfer.files;
+    showFileName(e.dataTransfer.files[0].name);
+  }
+});
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) showFileName(fileInput.files[0].name);
+});
+function showFileName(name) {
+  fileName.textContent = 'Selected: ' + name;
+  fileName.style.display = 'block';
+  linkInput.value = '';
+}
+linkInput.addEventListener('input', () => {
+  if (linkInput.value) { fileInput.value = ''; fileName.style.display = 'none'; }
+});
+
+timeToggle.addEventListener('click', () => {
+  timeRange.classList.toggle('open');
+  timeToggle.textContent = timeRange.classList.contains('open')
+    ? '- Hide time range' : '+ Choose a specific part of the video';
+});
+
+// radio selection styling
+document.querySelectorAll('.radio-option input').forEach(r => {
+  r.addEventListener('change', () => {
+    document.querySelectorAll('.radio-option').forEach(o => o.classList.remove('selected'));
+    r.closest('.radio-option').classList.add('selected');
+  });
+});
+
+watchForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('watch-btn');
+  btn.disabled = true;
+  btn.textContent = 'Starting...';
+
+  const fd = new FormData(watchForm);
+  try {
+    const res = await fetch('/api/watch', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.error) {
+      alert(data.error);
+      btn.disabled = false;
+      btn.textContent = 'Watch this video';
+      return;
+    }
+    location.hash = `/progress/${data.job_id}`;
+  } catch (err) {
+    alert('Could not start: ' + err.message);
+  }
+  btn.disabled = false;
+  btn.textContent = 'Watch this video';
+});
+
+
+// ── Progress ────────────────────────────────────────────────────
+function startProgress(jobId) {
+  const log = document.getElementById('progress-log');
+  const status = document.getElementById('progress-status');
+  const actions = document.getElementById('progress-actions');
+  log.textContent = '';
+  actions.style.display = 'none';
+  status.className = 'status-bar running';
+  status.innerHTML = '<div class="spinner"></div><span>Processing...</span>';
+
+  if (currentEventSource) currentEventSource.close();
+  currentEventSource = new EventSource(`/api/progress/${jobId}`);
+
+  currentEventSource.onmessage = e => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'log') {
+      log.textContent += msg.line + '\n';
+      log.scrollTop = log.scrollHeight;
+    } else if (msg.type === 'done') {
+      currentEventSource.close();
+      status.className = 'status-bar done';
+      status.innerHTML = '<span>&#10003;</span><span>Done!</span>';
+      actions.style.display = 'block';
+      document.getElementById('progress-view-btn').href = `#/video/${msg.slug}`;
+    } else if (msg.type === 'error') {
+      currentEventSource.close();
+      status.className = 'status-bar error';
+      status.innerHTML = `<span>&#10007;</span><span>${msg.message}</span>`;
+    }
+  };
+
+  currentEventSource.onerror = () => {
+    currentEventSource.close();
+    if (status.classList.contains('running')) {
+      status.className = 'status-bar error';
+      status.innerHTML = '<span>&#10007;</span><span>Connection lost</span>';
+    }
+  };
+}
+
+
+// ── Videos list ─────────────────────────────────────────────────
+async function loadVideos() {
+  const container = document.getElementById('video-list');
+  container.innerHTML = '<div class="empty-state"><p>Loading...</p></div>';
+
+  try {
+    const res = await fetch('/api/videos');
+    const videos = await res.json();
+
+    if (!videos.length) {
+      container.innerHTML = '<div class="empty-state"><p>No videos watched yet.</p><a href="#/watch" class="btn btn-primary">Watch your first video</a></div>';
+      return;
+    }
+
+    container.innerHTML = videos.map(v => `
+      <a href="#/video/${v.slug}" class="video-card">
+        ${v.thumbnail
+          ? `<img class="video-thumb" src="${v.thumbnail}" alt="" loading="lazy">`
+          : `<div class="video-thumb placeholder">&#127916;</div>`}
+        <div class="video-info">
+          <h3>${v.slug}</h3>
+          <p>${v.summary || (v.has_notes ? 'Notes available' : v.has_overview ? 'Overview available' : 'Processing results saved')}</p>
+        </div>
+      </a>
+    `).join('');
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state"><p>Could not load videos: ${err.message}</p></div>`;
+  }
+}
+
+
+// ── Video detail ────────────────────────────────────────────────
+async function loadVideoDetail(slug, tab) {
+  document.getElementById('detail-title').textContent = slug;
+  document.getElementById('detail-zip').href = `/api/video/${slug}/zip`;
+
+  // tabs
+  document.querySelectorAll('#detail-tabs .tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tab);
+    t.onclick = () => location.hash = `/video/${slug}/${t.dataset.tab}`;
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  const tc = document.getElementById('tab-' + tab);
+  if (tc) tc.classList.add('active');
+
+  if (tab === 'notes') loadMarkdown(slug, 'notes');
+  else if (tab === 'overview') loadMarkdown(slug, 'overview');
+  else if (tab === 'sheets') loadSheets(slug);
+  else if (tab === 'frames') loadFrames(slug);
+}
+
+async function loadMarkdown(slug, type) {
+  const el = document.getElementById(type + '-content');
+  el.innerHTML = '<p style="color:var(--text2)">Loading...</p>';
+  try {
+    const res = await fetch(`/api/video/${slug}/${type}`);
+    const text = await res.text();
+    if (typeof marked !== 'undefined') {
+      el.innerHTML = marked.parse(text);
+    } else {
+      el.innerHTML = '<pre style="white-space:pre-wrap">' + text.replace(/</g,'&lt;') + '</pre>';
+    }
+  } catch {
+    el.innerHTML = '<p style="color:var(--text2)">Not available.</p>';
+  }
+}
+
+async function loadSheets(slug) {
+  const el = document.getElementById('sheets-content');
+  el.innerHTML = '<p style="color:var(--text2)">Loading...</p>';
+  try {
+    const res = await fetch(`/api/video/${slug}/chapters`);
+    const files = await res.json();
+    const sheets = files.filter(f => f.includes('sheet'));
+    if (!sheets.length) {
+      el.innerHTML = '<p style="color:var(--text2)">No contact sheets found.</p>';
+      return;
+    }
+    el.innerHTML = sheets.map(f =>
+      `<img src="/api/video/${slug}/file/chapters/${f}" alt="${f}" loading="lazy" onclick="openLightbox(this.src)">`
+    ).join('');
+  } catch {
+    el.innerHTML = '<p style="color:var(--text2)">Could not load.</p>';
+  }
+}
+
+async function loadFrames(slug) {
+  const el = document.getElementById('frames-content');
+  el.innerHTML = '<p style="color:var(--text2)">Loading...</p>';
+  try {
+    const res = await fetch(`/api/video/${slug}/frames`);
+    const files = await res.json();
+    if (!files.length) {
+      el.innerHTML = '<p style="color:var(--text2)">No frames found.</p>';
+      return;
+    }
+    el.innerHTML = files.map(f =>
+      `<img src="/api/video/${slug}/file/frames/${f}" alt="${f}" loading="lazy" onclick="openLightbox(this.src)" title="${f}">`
+    ).join('');
+  } catch {
+    el.innerHTML = '<p style="color:var(--text2)">Could not load.</p>';
+  }
+}
+
+
+// ── Lightbox ────────────────────────────────────────────────────
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+document.getElementById('lightbox').addEventListener('click', () => {
+  document.getElementById('lightbox').classList.remove('open');
+});
+
+
+// ── Settings ────────────────────────────────────────────────────
+async function loadSettings() {
+  try {
+    const res = await fetch('/api/settings');
+    const s = await res.json();
+    document.getElementById('set-browser').value = s.browser || '';
+    document.getElementById('set-model').value = s.whisper_model || 'auto';
+    document.getElementById('set-chapters').value = s.chapter_minutes || 10;
+    document.getElementById('set-proxy').value = s.proxy || '';
+  } catch {}
+}
+
+document.getElementById('save-settings-btn').addEventListener('click', async () => {
+  const data = {
+    browser: document.getElementById('set-browser').value,
+    whisper_model: document.getElementById('set-model').value,
+    chapter_minutes: parseFloat(document.getElementById('set-chapters').value) || 10,
+    proxy: document.getElementById('set-proxy').value,
+  };
+  await fetch('/api/settings', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(data),
+  });
+  const saved = document.getElementById('settings-saved');
+  saved.style.display = 'inline';
+  setTimeout(() => saved.style.display = 'none', 2000);
+});
+
+document.getElementById('check-btn').addEventListener('click', async () => {
+  const el = document.getElementById('check-results');
+  el.style.display = 'block';
+  el.innerHTML = '<div style="color:var(--text2)">Checking...</div>';
+  try {
+    const res = await fetch('/api/check');
+    const results = await res.json();
+    el.innerHTML = results.map(r =>
+      `<div class="check-row">
+        <span class="${r.ok ? 'check-ok' : 'check-fail'}">${r.ok ? '&#10003;' : '&#10007;'}</span>
+        <span>${r.name}</span>
+        <span style="color:var(--text2);font-size:12px;margin-left:auto">${r.module}</span>
+      </div>`
+    ).join('');
+    const allOk = results.every(r => r.ok);
+    el.innerHTML += `<div style="margin-top:8px;font-size:13px;color:${allOk?'var(--accent)':'var(--error)'}">
+      ${allOk ? 'Everything is in place.' : 'Something is missing. Run the installer again.'}
+    </div>`;
+  } catch (err) {
+    el.innerHTML = `<div style="color:var(--error)">Check failed: ${err.message}</div>`;
+  }
+});
+
+
+// ── Load benchmark data into level descriptions ─────────────────
+(async function() {
+  try {
+    const res = await fetch('/api/benchmark');
+    const data = await res.json();
+    document.querySelectorAll('.radio-option input[name="level"]').forEach(r => {
+      const info = data[r.value];
+      if (!info) return;
+      const small = r.closest('.radio-option').querySelector('small');
+      let extra = '';
+      if (info.accuracy_score) extra += ` · ${info.accuracy_score}/100 accuracy`;
+      if (info.seconds_per_minute) extra += ` · ~${info.seconds_per_minute}s per minute of video`;
+      if (extra) small.textContent += extra;
+    });
+  } catch {}
+})();
+</script>
+
+</body>
+</html>

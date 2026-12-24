@@ -1,0 +1,39 @@
+{
+ "video": "shot_test.mp4",
+ "boundaries": [
+  {
+   "t": 3.0,
+   "kind": "cut"
+  },
+  {
+   "t": 7.5,
+   "kind": "cut"
+  },
+  {
+   "t": 12.0,
+   "kind": "gradual"
+  },
+  {
+   "t": 16.0,
+   "kind": "cut"
+  }
+ ],
+ "no_boundary_during": [
+  [
+   12.5,
+   16.0,
+   "camera pan"
+  ],
+  [
+   0.0,
+   3.0,
+   "moving ball"
+  ],
+  [
+   3.0,
+   7.5,
+   "sliding bar"
+  ]
+ ],
+ "how_to_score": "cuts must be found within 0.2 s, gradual within 0.7 s; nothing else may be detected"
+}

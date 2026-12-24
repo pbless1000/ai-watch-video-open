@@ -1,0 +1,50 @@
+[
+ {
+  "level": "scene",
+  "about": "each shot's key pictures matched to what is said in it (fastest)",
+  "right_picture_pct": 62.5,
+  "timed_within_0_1s_pct": 12.5,
+  "moments_caught_pct": 40.0,
+  "shots_found_pct": 100.0,
+  "shot_false_alarms": 0,
+  "accuracy_score": 54,
+  "seconds_per_minute": 20,
+  "pictures_per_minute": 35
+ },
+ {
+  "level": "sentence",
+  "about": "pictures matched to whole sentences",
+  "right_picture_pct": 75.0,
+  "timed_within_0_1s_pct": 12.5,
+  "moments_caught_pct": 80.0,
+  "shots_found_pct": 100.0,
+  "shot_false_alarms": 0,
+  "accuracy_score": 67,
+  "seconds_per_minute": 29,
+  "pictures_per_minute": 94
+ },
+ {
+  "level": "word",
+  "about": "word-to-frame alignment: every word matched to the exact picture on screen",
+  "right_picture_pct": 100.0,
+  "timed_within_0_1s_pct": 75.0,
+  "moments_caught_pct": 80.0,
+  "shots_found_pct": 100.0,
+  "shot_false_alarms": 0,
+  "accuracy_score": 89,
+  "seconds_per_minute": 45,
+  "pictures_per_minute": 159
+ },
+ {
+  "level": "frame",
+  "about": "every video frame checked, larger speech model (slowest, most detailed)",
+  "right_picture_pct": 100.0,
+  "timed_within_0_1s_pct": 75.0,
+  "moments_caught_pct": 100.0,
+  "shots_found_pct": 100.0,
+  "shot_false_alarms": 0,
+  "accuracy_score": 94,
+  "seconds_per_minute": 116,
+  "pictures_per_minute": 470
+ }
+]

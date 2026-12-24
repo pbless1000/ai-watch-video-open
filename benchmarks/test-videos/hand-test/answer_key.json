@@ -1,0 +1,65 @@
+{
+ "video": "hand_test.mp4",
+ "events": [
+  {
+   "t": 3.0,
+   "what": "hand appears",
+   "look": {
+    "box": [
+     385,
+     255,
+     445,
+     295
+    ],
+    "bgr": [
+     230,
+     200,
+     180
+    ]
+   }
+  },
+  {
+   "t": 4.5,
+   "what": "hand vanishes"
+  },
+  {
+   "t": 7.0,
+   "what": "small object appears",
+   "look": {
+    "box": [
+     104,
+     64,
+     132,
+     92
+    ],
+    "bgr": [
+     20,
+     20,
+     200
+    ]
+   }
+  },
+  {
+   "t": 7.6,
+   "what": "small object vanishes"
+  },
+  {
+   "t": 9.033,
+   "what": "very quick flash (2 frames)",
+   "look": {
+    "box": [
+     490,
+     90,
+     510,
+     110
+    ],
+    "bgr": [
+     255,
+     255,
+     255
+    ]
+   }
+  }
+ ],
+ "how_to_score": "an event passes if a kept picture is within 0.25 s after it and, where a look box is given, that picture shows the object (every colour channel within 40)"
+}

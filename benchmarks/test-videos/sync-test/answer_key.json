@@ -1,0 +1,95 @@
+{
+ "video": "sync_test.mp4",
+ "fps": 30,
+ "events": [
+  {
+   "word": "red",
+   "onset_s": 2.0,
+   "end_s": 2.441,
+   "lead_in": "the box is now",
+   "color_bgr": [
+    40,
+    40,
+    220
+   ]
+  },
+  {
+   "word": "blue",
+   "onset_s": 5.4,
+   "end_s": 5.763,
+   "lead_in": "and next it turns",
+   "color_bgr": [
+    220,
+    90,
+    30
+   ]
+  },
+  {
+   "word": "green",
+   "onset_s": 8.1,
+   "end_s": 8.517,
+   "lead_in": "watch it become",
+   "color_bgr": [
+    60,
+    180,
+    60
+   ]
+  },
+  {
+   "word": "yellow",
+   "onset_s": 11.7,
+   "end_s": 12.164,
+   "lead_in": "now it changes to",
+   "color_bgr": [
+    40,
+    220,
+    230
+   ]
+  },
+  {
+   "word": "purple",
+   "onset_s": 14.2,
+   "end_s": 14.636,
+   "lead_in": "then",
+   "color_bgr": [
+    170,
+    50,
+    140
+   ]
+  },
+  {
+   "word": "orange",
+   "onset_s": 17.9,
+   "end_s": 18.402,
+   "lead_in": "after that it is",
+   "color_bgr": [
+    30,
+    140,
+    250
+   ]
+  },
+  {
+   "word": "white",
+   "onset_s": 21.3,
+   "end_s": 21.742,
+   "lead_in": "and suddenly",
+   "color_bgr": [
+    245,
+    245,
+    245
+   ]
+  },
+  {
+   "word": "black",
+   "onset_s": 24.8,
+   "end_s": 25.199,
+   "lead_in": "finally it goes",
+   "color_bgr": [
+    15,
+    15,
+    15
+   ]
+  }
+ ],
+ "how_to_score": "For each colour word: (1) |tool word start - onset_s| in ms; (2) does the frame the tool pairs with the word show that colour?"
+}

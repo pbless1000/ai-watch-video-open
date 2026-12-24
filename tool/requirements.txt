@@ -1,0 +1,16 @@
+yt-dlp[default,curl-cffi]
+bgutil-ytdlp-pot-provider
+opencv-python-headless
+imagehash
+Pillow
+faster-whisper
+# newer versions of av break faster-whisper 1.2.1 (tested Dec 2026)
+av==15.1.0
+numpy
+transformers
+# PyTorch (for word-timing refinement). On Windows/Linux install the small CPU-only build with:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# On a Mac, plain "pip install torch" is right.
+# Skeleton and recreate (tool/skeleton.py, tool/recreate.py): on-screen text reader and audio analysis
+rapidocr_onnxruntime
+librosa

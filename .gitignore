@@ -1,0 +1,23 @@
+# Downloaded videos are large and aren't ours to redistribute.
+*.mp4
+*.mkv
+*.webm
+*.m4a
+*.wav
+# ...except the small synthetic test videos we generated ourselves.
+!benchmarks/test-videos/sync-test/sync_test.mp4
+!benchmarks/test-videos/shot-test/shot_test.mp4
+!benchmarks/test-videos/hand-test/hand_test.mp4
+_candidates/
+__pycache__/
+*.mp3
+.venv/
+menu_settings.json
+tool/bin/
+tool/uploads/
+# The repository is the tool only. What is made from a watched video (analysis,
+# notes, recreations, expert packs) belongs to the user and is handed to them as
+# files, never saved here.
+watched/*
+!watched/README.md
+experts/
